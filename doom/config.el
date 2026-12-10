@@ -12,13 +12,13 @@
       tab-bar-close-button-show nil)
 (tab-bar-mode 1)
 
-(defvar ici-last-easysession-name nil)
+(defvar ec-last-easysession-name nil)
 
-(defun ici-easysession-remember-name ()
+(defun ec-easysession-remember-name ()
   "Remember the active session across EasySession's shutdown cleanup."
-  (setq ici-last-easysession-name easysession--current-session-name))
+  (setq ec-last-easysession-name easysession--current-session-name))
 
-(defun ici-easysession-start-empty ()
+(defun ec-easysession-start-empty ()
   "Start a new session with one empty tab and no frame destruction."
   (tab-bar-close-other-tabs)
   (tab-bar-new-tab)
@@ -32,7 +32,7 @@
   :demand t
   :init
   (require 'savehist)
-  (add-to-list 'savehist-additional-variables 'ici-last-easysession-name)
+  (add-to-list 'savehist-additional-variables 'ec-last-easysession-name)
   (savehist-mode 1)
   :config
   (setq easysession-directory (expand-file-name "runtime/easysession"
@@ -44,32 +44,32 @@
         easysession-mode-line-misc-info nil
         easysession-save-mode-lighter nil
         easysession-refresh-tab-bar t)
-  (when ici-last-easysession-name
-    (setq easysession--current-session-name ici-last-easysession-name))
-  (add-hook 'easysession-after-load-hook #'ici-easysession-remember-name)
+  (when ec-last-easysession-name
+    (setq easysession--current-session-name ec-last-easysession-name))
+  (add-hook 'easysession-after-load-hook #'ec-easysession-remember-name)
   (require 'easysession-magit)
   (easysession-magit-mode 1)
   (require 'easysession-scratch)
   (easysession-scratch-mode 1)
-  (add-hook 'easysession-new-session-hook #'ici-easysession-start-empty)
+  (add-hook 'easysession-new-session-hook #'ec-easysession-start-empty)
   (easysession-setup))
 
-(defconst ici-jump-ignored-buffer-names
+(defconst ec-jump-ignored-buffer-names
   '("*which-key*" "*Messages*" "*Warnings*" "*Help*" "*Backtrace*"))
 
-(defun ici--jump-buffer-name-p (name)
+(defun ec--jump-buffer-name-p (name)
   "Return non-nil when NAME is a useful user-pane buffer name."
   (and name
        (not (string-prefix-p " " name))
-       (not (member name ici-jump-ignored-buffer-names))))
+       (not (member name ec-jump-ignored-buffer-names))))
 
-(defun ici--live-window-targets (tab-name)
+(defun ec--live-window-targets (tab-name)
   "Build jump targets for the currently visible windows in TAB-NAME."
   (let ((index 0)
         (targets '()))
     (dolist (window (window-list nil 'no-mini))
       (let ((buffer-name (buffer-name (window-buffer window))))
-        (when (ici--jump-buffer-name-p buffer-name)
+        (when (ec--jump-buffer-name-p buffer-name)
           (push (list (format "Window  %s / %s" tab-name buffer-name)
                       'session-window
                       (list tab-name index buffer-name))
@@ -77,7 +77,7 @@
         (setq index (1+ index))))
     (nreverse targets)))
 
-(defun ici--saved-window-targets (tab)
+(defun ec--saved-window-targets (tab)
   "Build jump targets for the saved window configuration of TAB."
   (let ((tab-name (or (alist-get 'name (cdr tab)) "(unnamed)"))
         (wc (alist-get 'wc (cdr tab)))
@@ -93,12 +93,12 @@
                 (window-selection-change-functions nil)
                 (window-state-change-hook nil))
             (set-window-configuration wc nil t)
-            (ici--live-window-targets tab-name)))
+            (ec--live-window-targets tab-name)))
       (when ws
         (let ((index 0)
               (targets '()))
           (dolist (buffer-name (window-state-buffers ws))
-            (when (ici--jump-buffer-name-p buffer-name)
+            (when (ec--jump-buffer-name-p buffer-name)
               (push (list (format "Window  %s / %s" tab-name buffer-name)
                           'session-window
                           (list tab-name index buffer-name))
@@ -106,7 +106,7 @@
             (setq index (1+ index)))
           (nreverse targets))))))
 
-(defun ici--jump-to-session-window (target)
+(defun ec--jump-to-session-window (target)
   "Switch to TARGET's tab and focus its recorded buffer/window."
   (pcase-let ((`(,tab-name ,index ,buffer-name) target))
     (tab-bar-switch-to-tab tab-name)
@@ -118,7 +118,7 @@
                        (selected-window))))
       (select-window window))))
 
-(defun ici-jump-to-tab ()
+(defun ec-jump-to-tab ()
   "Jump to any window in the current session, a local tab, or another session."
   (interactive)
   (let ((current (easysession-get-session-name))
@@ -126,8 +126,8 @@
     (dolist (tab (tab-bar-tabs))
       (let ((tab-name (or (alist-get 'name (cdr tab)) "(unnamed)")))
         (if (eq (car tab) 'current-tab)
-            (setq candidates (append (ici--live-window-targets tab-name) candidates))
-          (setq candidates (append (ici--saved-window-targets tab) candidates)))))
+            (setq candidates (append (ec--live-window-targets tab-name) candidates))
+          (setq candidates (append (ec--saved-window-targets tab) candidates)))))
     (dolist (tab (tab-bar-tabs))
       (let ((name (alist-get 'name (cdr tab))))
         (when name
@@ -140,7 +140,7 @@
            (target (assoc choice candidates)))
       (when target
         (pcase (nth 1 target)
-          ('session-window (ici--jump-to-session-window (nth 2 target)))
+          ('session-window (ec--jump-to-session-window (nth 2 target)))
           ('tab (tab-bar-switch-to-tab (nth 2 target)))
           ('session
            (easysession-switch-to (nth 2 target))
@@ -164,4 +164,4 @@
        :desc "Move tab" "m" #'tab-move
        :desc "Switch session" "s" nil
        :desc "Switch session" "TAB" #'easysession-switch-to)
-      :desc "Jump to tab or session" "j" #'ici-jump-to-tab)
+      :desc "Jump to tab or session" "j" #'ec-jump-to-tab)

@@ -2,7 +2,7 @@
 
 A portable Doom Emacs configuration with Evil, Eglot, Magit, vterm, EasySession, and session-local tabs.
 
-The configuration is independent of the ici application. Runtime packages, Doom, generated state, and EasySession files are ignored by Git.
+The configuration is self-contained. Runtime packages, Doom, generated state, and EasySession files are ignored by Git.
 
 ## Install
 

@@ -1,5 +1,5 @@
 ;;; init.el -*- lexical-binding: t; -*-
-;; Stock Doom baseline for evaluating its native workflows before adding ici.
+;; Stock Doom baseline for evaluating its native workflows before adding project-specific behavior.
 
 (doom! :completion
        (corfu +orderless)
