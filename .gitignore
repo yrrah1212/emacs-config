@@ -1,0 +1,4 @@
+/runtime/
+/doom/custom.el
+/doom/.cache/
+*.elc

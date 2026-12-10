@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+export EMACSDIR="$ROOT/runtime/emacs"
+export DOOMDIR="$ROOT/doom"
+export EMACS_SERVER_NAME="doom"
+export PATH="$ROOT/runtime/tools/bin:$PATH"
+export PYTHONPATH="$ROOT/runtime/tools:${PYTHONPATH:-}"
+export LD_LIBRARY_PATH="$ROOT/runtime/sysroot/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
+exec emacs --init-directory "$EMACSDIR" "$@"

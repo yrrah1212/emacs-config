@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+export EMACSDIR="$ROOT/runtime/emacs"
+export DOOMDIR="$ROOT/doom"
+if [[ ! -d "$EMACSDIR/.git" ]]; then
+  git clone https://github.com/doomemacs/doomemacs.git "$EMACSDIR"
+fi
+git -C "$EMACSDIR" submodule update --init --depth 1 sources/doom+
+exec "$EMACSDIR/bin/doom" sync "$@"

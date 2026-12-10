@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+export EMACSDIR="$ROOT/runtime/emacs"
+export DOOMDIR="$ROOT/doom"
+
+# Use system tools when present. Otherwise keep the build dependencies local
+# to this repository (currently supported on Debian/Ubuntu).
+if ! command -v cmake >/dev/null 2>&1 && [[ ! -x "$ROOT/runtime/tools/bin/cmake" ]]; then
+  python3 -m pip install --target "$ROOT/runtime/tools" cmake
+fi
+
+if ! pkg-config --exists vterm 2>/dev/null \
+   && [[ ! -f /usr/include/vterm.h ]] \
+   && [[ ! -f "$ROOT/runtime/sysroot/usr/include/vterm.h" ]]; then
+  if command -v apt-get >/dev/null 2>&1 && command -v dpkg-deb >/dev/null 2>&1; then
+    mkdir -p "$ROOT/runtime/packages" "$ROOT/runtime/sysroot"
+    (cd "$ROOT/runtime/packages" && apt-get download libvterm0 libvterm-dev)
+    for package in "$ROOT"/runtime/packages/*.deb; do
+      dpkg-deb -x "$package" "$ROOT/runtime/sysroot"
+    done
+  else
+    echo "No repository-local libvterm found; CMake will try system paths." >&2
+  fi
+fi
+
+"$ROOT/bin/sync" "$@"
+"$ROOT/bin/doom-emacs" --batch \
+  -l "$ROOT/runtime/emacs/early-init.el" \
+  --eval '(doom-startup)' \
+  --eval '(setq vterm-always-compile-module t)' \
+  --eval '(advice-remove (quote vterm-module-compile) (quote ignore))' \
+  --eval '(vterm-module-compile)'
