@@ -119,7 +119,7 @@
       (select-window window))))
 
 (defun ec-jump-to-tab ()
-  "Jump to any window in the current session, a local tab, or another session."
+  "Jump to any window in the current session or restore another session's active window."
   (interactive)
   (let ((current (easysession-get-session-name))
         (candidates '()))
@@ -143,8 +143,7 @@
           ('session-window (ec--jump-to-session-window (nth 2 target)))
           ('tab (tab-bar-switch-to-tab (nth 2 target)))
           ('session
-           (easysession-switch-to (nth 2 target))
-           (call-interactively #'tab-switch)))))))
+           (easysession-switch-to (nth 2 target))))))))
 
 ;; Local tab commands use the natural tab prefix. Session switching and
 ;; cross-session jumping are separate actions.

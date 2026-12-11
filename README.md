@@ -93,7 +93,7 @@ New tabs start with `*scratch*`. `SPC t` remains Doom's toggle menu.
 
 - **Window:** any pane in any tab of the current session, including inactive tabs' saved layouts. Selecting one switches to its tab and focuses the matching pane.
 - **Tab:** a tab in the current session.
-- **Session:** another EasySession session; selecting it switches sessions and then opens its tab picker.
+- **Session:** another EasySession session; selecting it restores that session's saved active tab and window without another prompt.
 
 ### Terminals
 
