@@ -113,7 +113,7 @@ For a terminal in a new tab, use `SPC TAB n` followed by `SPC o T`.
 - Headings, emphasis, lists, tables, code blocks, links, and local images are supported by the Mistune/EWW path.
 - Advanced browser-specific rendering such as Mermaid is not part of this inline preview; use a browser preview for those documents.
 
-The converter is `bin/markdown-render`, and `doom/config.el` wires it to `markdown-command` and the local-leader binding.
+The converter is `bin/markdown-render`, and `doom/config.el` wires it to `markdown-command` and the local-leader binding. The toggle is installed in both `markdown-mode-map` and `eww-mode-map`, so `SPC m m` works in either direction.
 
 ## Editing and projects
 

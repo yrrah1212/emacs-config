@@ -207,3 +207,7 @@
                           (file-name-directory (directory-file-name doom-user-dir))))
   (map! :map markdown-mode-map
         :localleader "m" #'ec-markdown-toggle-preview))
+
+(after! eww
+  (map! :map eww-mode-map
+        :localleader "m" #'ec-markdown-toggle-preview))
