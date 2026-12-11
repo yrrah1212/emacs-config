@@ -103,6 +103,18 @@ New tabs start with `*scratch*`. `SPC t` remains Doom's toggle menu.
 
 For a terminal in a new tab, use `SPC TAB n` followed by `SPC o T`.
 
+## Markdown preview
+
+**`SPC m m`** toggles between raw Markdown and a rendered EWW preview in the same window. The source buffer is restored with its cursor and scroll position intact, and no extra split is created.
+
+- Preview requires a file-backed Markdown buffer.
+- Saving the source refreshes the live preview through `markdown-live-preview-mode`.
+- `bin/bootstrap` installs the repository-local Mistune converter; Pandoc is not required.
+- Headings, emphasis, lists, tables, code blocks, links, and local images are supported by the Mistune/EWW path.
+- Advanced browser-specific rendering such as Mermaid is not part of this inline preview; use a browser preview for those documents.
+
+The converter is `bin/markdown-render`, and `doom/config.el` wires it to `markdown-command` and the local-leader binding.
+
 ## Editing and projects
 
 The configuration retains Doom's standard facilities:
@@ -130,12 +142,13 @@ M-x nerd-icons-install-fonts
 
 - `doom/init.el`: Doom modules; Doom workspaces is disabled so EasySession is the only session abstraction.
 - `doom/packages.el`: adds EasySession.
-- `doom/config.el`: EasySession setup, session-local tab bar, tab/jump bindings, and last-session restoration.
+- `doom/config.el`: EasySession setup, session-local tab bar, tab/jump bindings, last-session restoration, and Markdown preview toggling.
 - `install.sh`: optional OS package installation followed by bootstrap.
 - `bin/bootstrap`: Doom/package installation and vterm native-module build.
 - `bin/sync`: Doom/package synchronization.
 - `bin/doom-emacs`: isolated daemon/Emacs launcher.
 - `bin/doom-client`: non-blocking GUI client.
+- `bin/markdown-render`: repository-local Markdown-to-HTML converter.
 
 ## Restore behavior
 

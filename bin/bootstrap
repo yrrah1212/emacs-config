@@ -6,6 +6,10 @@ export DOOMDIR="$ROOT/doom"
 
 # Use system tools when present. Otherwise keep the build dependencies local
 # to this repository (currently supported on Debian/Ubuntu).
+if [[ ! -f "$ROOT/runtime/tools/mistune/__init__.py" ]]; then
+  python3 -m pip install --target "$ROOT/runtime/tools" mistune
+fi
+
 if ! command -v cmake >/dev/null 2>&1 && [[ ! -x "$ROOT/runtime/tools/bin/cmake" ]]; then
   python3 -m pip install --target "$ROOT/runtime/tools" cmake
 fi

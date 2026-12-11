@@ -164,3 +164,46 @@
        :desc "Switch session" "s" nil
        :desc "Switch session" "TAB" #'easysession-switch-to)
       :desc "Jump to tab or session" "j" #'ec-jump-to-tab)
+
+(defvar-local ec-markdown-raw-point nil)
+(defvar-local ec-markdown-raw-window-start nil)
+
+(defun ec--markdown-enter-preview ()
+  "Render the current Markdown buffer and select its preview in this window."
+  (unless (derived-mode-p 'markdown-mode)
+    (user-error "Markdown preview is only available in Markdown buffers"))
+  (unless buffer-file-name
+    (user-error "Save the Markdown file before previewing it"))
+  (setq ec-markdown-raw-point (point)
+        ec-markdown-raw-window-start (window-start))
+  (let ((source (current-buffer)))
+    (save-window-excursion
+      (markdown-live-preview-mode 1))
+    (let ((preview (with-current-buffer source markdown-live-preview-buffer)))
+      (if (buffer-live-p preview)
+        (switch-to-buffer preview)
+      (user-error "Could not render the Markdown preview")))))
+
+(defun ec-markdown-toggle-preview ()
+  "Toggle between raw Markdown and its rendered preview in the same window."
+  (interactive)
+  (if (bound-and-true-p markdown-live-preview-source-buffer)
+      (let ((source markdown-live-preview-source-buffer))
+        (with-current-buffer source
+          (let ((raw-point ec-markdown-raw-point)
+                (raw-start ec-markdown-raw-window-start))
+            (markdown-live-preview-mode -1)
+            (switch-to-buffer source)
+            (when raw-point (goto-char raw-point))
+            (when raw-start (set-window-start (selected-window) raw-start)))))
+    (if (and (bound-and-true-p markdown-live-preview-mode)
+             (buffer-live-p markdown-live-preview-buffer))
+        (switch-to-buffer markdown-live-preview-buffer)
+      (ec--markdown-enter-preview))))
+
+(after! markdown-mode
+  (setq markdown-command
+        (expand-file-name "bin/markdown-render"
+                          (file-name-directory (directory-file-name doom-user-dir))))
+  (map! :map markdown-mode-map
+        :localleader "m" #'ec-markdown-toggle-preview))
